@@ -121,6 +121,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   position: relative;
   isolation: isolate;
 }
+.app-shell.is-macos-titlebar { padding-top: clamp(42px, calc(2.5vw + 25px), 64px); }
 
 .app-background {
   background: linear-gradient(135deg, color-mix(in srgb, var(--background) 86%, white), var(--background));

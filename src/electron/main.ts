@@ -132,8 +132,9 @@ function createMainWindow(): BrowserWindow {
     height: 820,
     minWidth: 920,
     minHeight: 620,
-    backgroundColor: "#f5f1e9",
+    backgroundColor: "#030a13",
     title: "QuickTodo",
+    titleBarStyle: process.platform === "darwin" ? "hiddenInset" : "default",
     webPreferences: {
       preload: getPreloadPath(),
       contextIsolation: true,

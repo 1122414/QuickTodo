@@ -312,7 +312,7 @@ function MainApp(): React.JSX.Element {
     setSelectedTaskId(null);
   };
 
-  const rootClass = `app-shell theme-${workspace.preferences.theme}${workspace.preferences.mainOpacity === 0 ? " is-main-background-clear" : ""}`;
+  const rootClass = `app-shell theme-${workspace.preferences.theme}${navigator.userAgent.includes("Macintosh") ? " is-macos-titlebar" : ""}${workspace.preferences.mainOpacity === 0 ? " is-main-background-clear" : ""}`;
   return (
     <main className={rootClass} style={getAppStyle(workspace.preferences)}>
       <div className="app-background" aria-hidden="true" />
