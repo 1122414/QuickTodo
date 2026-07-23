@@ -42,6 +42,9 @@
   "build": {
     "appId": "com.quicktodo.desktop",
     "productName": "QuickTodo",
+    "directories": {
+      "output": "release"
+    },
     "files": [
       "dist/**/*",
       "dist-electron/**/*",
