@@ -1,6 +1,6 @@
 export type TaskStatus = "open" | "completed";
 
-export type ThemeId = "paper" | "midnight" | "botanical" | "custom";
+export type ThemeId = "paper" | "midnight" | "botanical" | "skadi" | "custom";
 
 export type TextSize = "small" | "medium" | "large";
 

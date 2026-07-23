@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { STORAGE_KEY, createEmptyWorkspace } from "../shared/storage";
+import { STORAGE_KEY, createEmptyWorkspace, loadWorkspace } from "../shared/storage";
 import { App } from "./App";
 
 describe("QuickTodo main experience", () => {
@@ -86,5 +86,15 @@ describe("QuickTodo main experience", () => {
 
     expect(screen.getByLabelText("SmartRun tasks")).toHaveTextContent("Ship project task");
     expect(screen.getByLabelText("Inbox tasks")).toHaveTextContent("Ship inbox task");
+  });
+
+  it("applies the Skadi theme from appearance settings", () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByLabelText("Appearance and widget settings"));
+    fireEvent.click(screen.getByRole("button", { name: /浊心斯卡蒂/ }));
+
+    expect(document.querySelector(".app-shell")).toHaveClass("theme-skadi");
+    expect(loadWorkspace().preferences.theme).toBe("skadi");
   });
 });

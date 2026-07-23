@@ -838,7 +838,8 @@ function SettingsDialog({ preferences, onClose, onChange }: SettingsDialogProps)
   const themes: Array<{ id: ThemeId; name: string; description: string }> = [
     { id: "paper", name: "Warm paper", description: "Quiet and tactile" },
     { id: "midnight", name: "Midnight", description: "Low-light focus" },
-    { id: "botanical", name: "Botanical", description: "Soft, organic green" }
+    { id: "botanical", name: "Botanical", description: "Soft, organic green" },
+    { id: "skadi", name: "浊心斯卡蒂", description: "Abyssal hymn" }
   ];
   return (
     <div className="modal-backdrop" role="presentation">

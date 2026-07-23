@@ -64,6 +64,23 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   --danger: #ba4f5d;
 }
 
+.theme-skadi {
+  --accent: #40d9e5;
+  --accent-deep: #8aeaf1;
+  --ink: #edf9fb;
+  --muted: #a5bec9;
+  --line: rgba(119, 218, 233, .18);
+  --surface: rgba(5, 17, 30, .76);
+  --surface-strong: rgba(9, 27, 44, .88);
+  --paper: rgba(12, 43, 58, .9);
+  --paper-deep: rgba(22, 79, 96, .92);
+  --background: #030a13;
+  --sidebar: rgba(4, 15, 27, .82);
+  --shadow: rgba(0, 0, 0, .58);
+  --success: #66d5b7;
+  --danger: #f07182;
+}
+
 .theme-custom {
   --accent: #4777d9;
   --accent-deep: #2f5fbd;
@@ -102,6 +119,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   background-position: center;
   background-size: cover;
 }
+.theme-skadi .app-background {
+  background-color: var(--background);
+  background-image: linear-gradient(90deg, rgba(1, 6, 12, .42) 0%, rgba(2, 9, 17, .2) 43%, rgba(2, 9, 17, .02) 72%), url("./assets/skadi-abyss-theme.webp");
+  background-position: center;
+  background-size: cover;
+}
 .app-background::after {
   background-image: radial-gradient(circle at 20% 10%, rgba(255,255,255,.5), transparent 31%), radial-gradient(circle at 85% 82%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 29%);
   content: "";
@@ -109,6 +132,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   pointer-events: none;
   position: absolute;
 }
+.theme-skadi .app-background::after { background: linear-gradient(90deg, rgba(2, 9, 16, .3), transparent 56%), radial-gradient(circle at 72% 25%, rgba(67, 225, 239, .16), transparent 27%), radial-gradient(circle at 86% 70%, rgba(217, 75, 104, .13), transparent 24%); }
 
 .application-frame {
   background: var(--surface);
@@ -123,6 +147,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   min-height: calc(100vh - clamp(32px, 5vw, 76px));
   overflow: hidden;
 }
+.theme-skadi .application-frame { background: linear-gradient(118deg, rgba(4, 16, 29, .91), rgba(7, 24, 39, .72)); border-color: rgba(115, 223, 235, .24); box-shadow: 0 24px 78px rgba(0, 0, 0, .58), inset 0 1px 0 rgba(209, 252, 255, .12); }
 
 .topbar {
   align-items: center;
@@ -145,6 +170,7 @@ kbd { background: color-mix(in srgb, var(--muted) 15%, transparent); border-radi
 
 .workspace-layout { display: grid; flex: 1; grid-template-columns: 238px minmax(0, 1fr) auto; min-height: 0; }
 .sidebar { background: var(--sidebar); border-right: 1px solid var(--line); padding: 20px 12px; }
+.theme-skadi .sidebar { background: linear-gradient(180deg, rgba(5, 20, 34, .9), rgba(3, 12, 23, .78)); }
 .sidebar nav { display: grid; gap: 3px; }
 .sidebar-button, .sidebar-project, .sidebar-empty-action { align-items: center; background: transparent; border: 0; border-radius: 9px; color: var(--muted); display: flex; font-size: 14px; gap: 10px; min-height: 38px; padding: 0 10px; text-align: left; width: 100%; }
 .sidebar-button:hover, .sidebar-project:hover, .sidebar-empty-action:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--ink); }
@@ -180,7 +206,9 @@ code { background: color-mix(in srgb, var(--accent) 10%, transparent); border-ra
 
 .task-list { display: grid; gap: 10px; }
 .task-card { align-items: flex-start; background: linear-gradient(110deg, color-mix(in srgb, var(--paper) 90%, white), var(--paper)); border: 1px solid color-mix(in srgb, var(--paper-deep) 60%, var(--line)); border-radius: 13px 13px 17px 13px; box-shadow: 0 5px 11px color-mix(in srgb, var(--shadow) 40%, transparent); display: flex; gap: 13px; min-height: 78px; padding: 15px 14px; position: relative; transition: box-shadow .18s ease, transform .18s ease, border-color .18s ease; }
+.theme-skadi .task-card { background: linear-gradient(112deg, rgba(15, 48, 65, .9), rgba(7, 31, 48, .88)); border-color: rgba(91, 221, 234, .2); box-shadow: 0 7px 18px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(190, 250, 255, .08); }
 .task-card::after { background: linear-gradient(135deg, transparent 47%, color-mix(in srgb, var(--paper-deep) 68%, transparent) 50%, var(--paper-deep) 100%); border-bottom-right-radius: 13px; bottom: -1px; content: ""; height: 16px; position: absolute; right: -1px; width: 16px; }
+.theme-skadi .task-card::after { background: linear-gradient(135deg, transparent 47%, rgba(64, 217, 229, .34) 50%, rgba(31, 103, 119, .86) 100%); }
 .task-card:hover, .task-card.is-selected { border-color: color-mix(in srgb, var(--accent) 48%, var(--paper-deep)); box-shadow: 0 8px 18px color-mix(in srgb, var(--shadow) 62%, transparent); transform: translateY(-1px); }
 .task-card.is-completed { filter: saturate(.65); opacity: .68; }
 .task-card.is-completed h3 { text-decoration: line-through; }
@@ -257,13 +285,14 @@ code { background: color-mix(in srgb, var(--accent) 10%, transparent); border-ra
 .settings-grid { display: grid; gap: 30px; grid-template-columns: minmax(0, 1.1fr) minmax(240px, .9fr); }
 .settings-section { border-top: 1px solid var(--line); padding-top: 17px; }
 .settings-section h3 { font-size: 14px; margin: 0 0 14px; }
-.theme-options { display: grid; gap: 10px; grid-template-columns: repeat(3, 1fr); }
+.theme-options { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
 .theme-option { background: transparent; border: 1px solid transparent; border-radius: 11px; color: var(--ink); display: grid; gap: 5px; padding: 5px; text-align: left; }
 .theme-option:hover, .theme-option.is-active { background: color-mix(in srgb, var(--accent) 6%, transparent); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
 .theme-thumbnail { border-radius: 8px; display: block; height: 90px; overflow: hidden; }
 .theme-swatch-paper .theme-thumbnail { background: linear-gradient(135deg, #fff8dc, #f4dfaa); }
 .theme-swatch-midnight .theme-thumbnail { background: radial-gradient(circle at 70% 25%, #7086bd 0 1px, transparent 2px), linear-gradient(150deg, #283b62, #111a2b 75%); background-size: 19px 19px, auto; }
 .theme-swatch-botanical .theme-thumbnail { background: linear-gradient(130deg, rgba(255,255,255,.2), transparent), repeating-linear-gradient(40deg, #607d59 0 5px, #7d966e 5px 10px); }
+.theme-swatch-skadi .theme-thumbnail { background-image: linear-gradient(90deg, rgba(2, 10, 18, .38), rgba(2, 10, 18, 0)), url("./assets/skadi-abyss-theme.webp"); background-position: center, 70% center; background-size: cover; }
 .theme-option strong { font-size: 12px; padding: 0 2px; }
 .theme-option small { color: var(--muted); font-size: 10px; padding: 0 2px 2px; }
 .custom-background-control { background: color-mix(in srgb, var(--accent) 5%, transparent); border-radius: 10px; display: grid; gap: 10px; margin-top: 16px; padding: 12px; }
@@ -299,6 +328,8 @@ code { background: color-mix(in srgb, var(--accent) 10%, transparent); border-ra
 .widget-card { background: linear-gradient(120deg, color-mix(in srgb, var(--paper) 94%, white), var(--paper)); border: 1px solid color-mix(in srgb, var(--paper-deep) 74%, var(--line)); border-radius: 19px 19px 23px 19px; box-shadow: 0 12px 28px var(--shadow); display: flex; flex-direction: column; min-height: calc(100vh - 18px); overflow: hidden; position: relative; }
 .widget-card::after { background: linear-gradient(135deg, transparent 47%, color-mix(in srgb, var(--paper-deep) 74%, transparent) 50%, var(--paper-deep)); content: ""; height: 26px; position: absolute; right: 0; top: 0; width: 26px; }
 .theme-custom .widget-card { background-color: var(--custom-background-color, var(--paper)); background-image: var(--custom-background-image), linear-gradient(120deg, color-mix(in srgb, var(--paper) 94%, white), var(--paper)); background-position: center; background-size: cover; }
+.theme-skadi .widget-card { background-color: #071522; background-image: linear-gradient(118deg, rgba(2, 11, 20, .92) 0%, rgba(3, 15, 26, .76) 53%, rgba(4, 16, 28, .38) 100%), url("./assets/skadi-abyss-theme.webp"); background-position: center, 76% center; background-size: cover; border-color: rgba(112, 231, 241, .38); box-shadow: 0 15px 34px rgba(0, 0, 0, .62), inset 0 1px 0 rgba(210, 250, 255, .16); }
+.theme-skadi .widget-card::after { background: linear-gradient(135deg, transparent 47%, rgba(69, 223, 234, .44) 50%, rgba(12, 67, 86, .9)); }
 .widget-header { align-items: flex-start; display: flex; justify-content: space-between; padding: 20px 19px 13px; }
 .widget-header p { color: var(--accent-deep); font-size: 9px; font-weight: 800; letter-spacing: .13em; margin: 0 0 4px; }
 .widget-header h1 { font-size: 25px; letter-spacing: -.05em; line-height: 1; margin: 0; }
