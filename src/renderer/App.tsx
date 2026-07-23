@@ -3,7 +3,6 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import {
   announceWorkspaceChange,
-  createEmptyWorkspace,
   createId,
   loadWorkspace,
   saveWorkspace,
@@ -932,4 +931,4 @@ function Widget(): React.JSX.Element {
   );
 }
 
-export { App, createEmptyWorkspace, visibleTasksForView };
+export { App };
