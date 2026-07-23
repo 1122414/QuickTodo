@@ -315,6 +315,7 @@ function MainApp(): React.JSX.Element {
   const rootClass = `app-shell theme-${workspace.preferences.theme}${navigator.userAgent.includes("Macintosh") ? " is-macos-titlebar" : ""}${workspace.preferences.mainOpacity === 0 ? " is-main-background-clear" : ""}`;
   return (
     <main className={rootClass} style={getAppStyle(workspace.preferences)}>
+      <div className="macos-drag-region" aria-hidden="true" />
       <div className="app-background" aria-hidden="true" />
       <section className="application-frame">
         <header className="topbar">

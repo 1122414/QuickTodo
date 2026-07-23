@@ -122,6 +122,17 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   isolation: isolate;
 }
 .app-shell.is-macos-titlebar { padding-top: clamp(42px, calc(2.5vw + 25px), 64px); }
+.macos-drag-region { display: none; }
+.app-shell.is-macos-titlebar .macos-drag-region {
+  -webkit-app-region: drag;
+  display: block;
+  height: clamp(42px, calc(2.5vw + 25px), 64px);
+  left: 112px;
+  position: absolute;
+  right: 20px;
+  top: 0;
+  z-index: 2;
+}
 
 .app-background {
   background: linear-gradient(135deg, color-mix(in srgb, var(--background) 86%, white), var(--background));
