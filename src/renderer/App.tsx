@@ -69,13 +69,22 @@ function useWorkspace() {
 }
 
 function getAppStyle(preferences: Preferences): React.CSSProperties {
+  const style = {
+    "--main-frame-opacity": String(preferences.mainOpacity / 100)
+  } as React.CSSProperties;
   if (!preferences.customBackground) {
-    return {};
+    return style;
   }
   if (preferences.customBackground.type === "image") {
-    return { "--custom-background-image": `url("${preferences.customBackground.value}")` } as React.CSSProperties;
+    return {
+      ...style,
+      "--custom-background-image": `url("${preferences.customBackground.value}")`
+    } as React.CSSProperties;
   }
-  return { "--custom-background-color": preferences.customBackground.value } as React.CSSProperties;
+  return {
+    ...style,
+    "--custom-background-color": preferences.customBackground.value
+  } as React.CSSProperties;
 }
 
 function isWidgetMode(): boolean {
@@ -864,8 +873,32 @@ function SettingsDialog({ preferences, onClose, onChange }: SettingsDialogProps)
             </div>
           </section>
           <section className="settings-section widget-settings">
-            <h3>Widget behaviour</h3>
-            <label className="range-label">Opacity <output>{preferences.widgetOpacity}%</output><input type="range" min="55" max="100" value={preferences.widgetOpacity} onChange={(event) => onChange({ widgetOpacity: Number(event.target.value) })} /></label>
+            <h3>Transparency & widget</h3>
+            <label className="range-label">
+              <span>Main panel opacity</span>
+              <output>{preferences.mainOpacity}%</output>
+              <input
+                aria-label="Main panel opacity"
+                type="range"
+                min="45"
+                max="100"
+                value={preferences.mainOpacity}
+                onChange={(event) => onChange({ mainOpacity: Number(event.target.value) })}
+              />
+            </label>
+            <p className="range-hint">Lower values reveal more of the background while keeping tasks readable.</p>
+            <label className="range-label">
+              <span>Widget opacity</span>
+              <output>{preferences.widgetOpacity}%</output>
+              <input
+                aria-label="Widget opacity"
+                type="range"
+                min="55"
+                max="100"
+                value={preferences.widgetOpacity}
+                onChange={(event) => onChange({ widgetOpacity: Number(event.target.value) })}
+              />
+            </label>
             <fieldset className="text-size-control"><legend>Text size</legend>{(["small", "medium", "large"] as const).map((size) => <button key={size} type="button" className={preferences.textSize === size ? "is-active" : ""} onClick={() => onChange({ textSize: size })}>{size === "small" ? "A" : size === "medium" ? "Aa" : "AA"}</button>)}</fieldset>
             <Toggle label="Always on top" checked={preferences.alwaysOnTop} onChange={(alwaysOnTop) => onChange({ alwaysOnTop })} />
             <Toggle label="Mouse through" checked={preferences.mouseThrough} onChange={(mouseThrough) => onChange({ mouseThrough })} />

@@ -6,6 +6,7 @@ const CHANNEL_NAME = "quicktodo.workspace";
 export const defaultPreferences: Preferences = {
   theme: "paper",
   customBackground: null,
+  mainOpacity: 68,
   widgetOpacity: 92,
   textSize: "medium",
   alwaysOnTop: true,

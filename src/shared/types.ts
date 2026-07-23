@@ -43,6 +43,7 @@ export interface CustomBackground {
 export interface Preferences {
   theme: ThemeId;
   customBackground: CustomBackground | null;
+  mainOpacity: number;
   widgetOpacity: number;
   textSize: TextSize;
   alwaysOnTop: boolean;
