@@ -133,4 +133,15 @@ describe("QuickTodo main experience", () => {
 
     expect(document.querySelector(".widget-shell")).toHaveClass("is-widget-background-clear");
   });
+
+  it("shows a recovery shortcut when mouse through is enabled", () => {
+    const workspace = createEmptyWorkspace();
+    workspace.preferences.mouseThrough = true;
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(workspace));
+
+    render(<App />);
+    fireEvent.click(screen.getByLabelText("Appearance and widget settings"));
+
+    expect(screen.getByText("Widget clicks pass through. Press ⌘⇧M to restore them.")).toBeInTheDocument();
+  });
 });

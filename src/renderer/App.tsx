@@ -935,6 +935,7 @@ function SettingsDialog({ preferences, onClose, onChange }: SettingsDialogProps)
             <fieldset className="text-size-control"><legend>Text size</legend>{(["small", "medium", "large"] as const).map((size) => <button key={size} type="button" className={preferences.textSize === size ? "is-active" : ""} onClick={() => onChange({ textSize: size })}>{size === "small" ? "A" : size === "medium" ? "Aa" : "AA"}</button>)}</fieldset>
             <Toggle label="Always on top" checked={preferences.alwaysOnTop} onChange={(alwaysOnTop) => onChange({ alwaysOnTop })} />
             <Toggle label="Mouse through" checked={preferences.mouseThrough} onChange={(mouseThrough) => onChange({ mouseThrough })} />
+            {preferences.mouseThrough && <p className="range-hint">Widget clicks pass through. Press ⌘⇧M to restore them.</p>}
             <Toggle label="Show completed tasks" checked={preferences.showCompleted} onChange={(showCompleted) => onChange({ showCompleted })} />
             <button className="soft-button show-widget-button" type="button" onClick={() => void window.quickTodoDesktop?.toggleWidget()}>Show / hide widget <span>⌘⇧Space</span></button>
           </section>

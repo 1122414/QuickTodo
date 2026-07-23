@@ -6,6 +6,7 @@ let mainWindow: BrowserWindow | null = null;
 let widgetWindow: BrowserWindow | null = null;
 let isQuitting = false;
 const hasSingleInstanceLock = app.requestSingleInstanceLock();
+const enableWidgetClicksAccelerator = "CommandOrControl+Shift+M";
 
 interface WidgetPreferencesPayload {
   alwaysOnTop?: boolean;
@@ -225,6 +226,20 @@ function applyWidgetPreferences(payload: WidgetPreferencesPayload): void {
   }
 }
 
+function enableWidgetClicks(): void {
+  const workspace = loadPersistedWorkspace();
+  if (workspace) {
+    const result = savePersistedWorkspace({
+      ...workspace,
+      preferences: { ...workspace.preferences, mouseThrough: false }
+    });
+    if (result.ok) {
+      announceWorkspaceChange(-1);
+    }
+  }
+  applyWidgetPreferences({ mouseThrough: false });
+}
+
 function createApplicationMenu(): void {
   const template: Electron.MenuItemConstructorOptions[] = [
     {
@@ -232,6 +247,7 @@ function createApplicationMenu(): void {
       submenu: [
         { label: "Show main window", click: showMainWindow },
         { label: "Show or hide widget", click: toggleWidgetWindow },
+        { label: "Enable widget clicks", accelerator: enableWidgetClicksAccelerator, click: enableWidgetClicks },
         { type: "separator" },
         { role: "quit" }
       ]
@@ -285,6 +301,10 @@ if (!hasSingleInstanceLock) {
 
     globalShortcut.register("CommandOrControl+Shift+Space", () => {
       toggleWidgetWindow();
+    });
+
+    globalShortcut.register(enableWidgetClicksAccelerator, () => {
+      enableWidgetClicks();
     });
 
     app.on("activate", () => {
