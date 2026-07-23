@@ -69,9 +69,18 @@ function useWorkspace() {
 }
 
 function getAppStyle(preferences: Preferences): React.CSSProperties {
+  const mainOpacity = preferences.mainOpacity / 100;
   const widgetOpacity = preferences.widgetOpacity / 100;
   const style = {
-    "--main-frame-opacity": String(preferences.mainOpacity / 100),
+    "--main-frame-opacity": String(mainOpacity),
+    "--main-backdrop-blur": `${preferences.mainOpacity * 0.14}px`,
+    "--main-sidebar-blur": `${preferences.mainOpacity * 0.08}px`,
+    "--main-skadi-overlay-strong-opacity": String(mainOpacity * 0.42),
+    "--main-skadi-overlay-medium-opacity": String(mainOpacity * 0.2),
+    "--main-skadi-overlay-light-opacity": String(mainOpacity * 0.02),
+    "--main-skadi-sidebar-strong-opacity": String(mainOpacity * 0.74),
+    "--main-skadi-sidebar-soft-opacity": String(mainOpacity * 0.56),
+    "--main-skadi-glow-opacity": String(mainOpacity),
     "--widget-frame-opacity": String(widgetOpacity),
     "--widget-frame-opacity-percent": `${preferences.widgetOpacity}%`,
     "--widget-overlay-medium-opacity": String(widgetOpacity * 0.83),
@@ -908,7 +917,7 @@ function SettingsDialog({ preferences, onClose, onChange }: SettingsDialogProps)
                 onChange={(event) => onChange({ mainOpacity: Number(event.target.value) })}
               />
             </label>
-            <p className="range-hint">At 0%, glass and blur disappear so the background stays sharp.</p>
+            <p className="range-hint">Blur and tint scale smoothly with this value; at 0%, the background stays sharp.</p>
             <label className="range-label">
               <span>Widget background opacity</span>
               <output>{preferences.widgetOpacity}%</output>

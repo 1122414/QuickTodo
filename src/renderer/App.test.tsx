@@ -111,6 +111,18 @@ describe("QuickTodo main experience", () => {
     expect(document.querySelector(".app-shell")).toHaveClass("is-main-background-clear");
   });
 
+  it("scales the main blur continuously with panel opacity", () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByLabelText("Appearance and widget settings"));
+    fireEvent.change(screen.getByRole("slider", { name: "Main panel opacity" }), { target: { value: "1" } });
+
+    const appShell = document.querySelector(".app-shell");
+    expect(appShell).toHaveStyle("--main-frame-opacity: 0.01");
+    expect(appShell).toHaveStyle("--main-backdrop-blur: 0.14px");
+    expect(appShell).not.toHaveClass("is-main-background-clear");
+  });
+
   it("uses clear background mode for a zero-opacity widget", () => {
     const workspace = createEmptyWorkspace();
     workspace.preferences.widgetOpacity = 0;
