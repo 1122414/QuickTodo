@@ -224,7 +224,7 @@ function applyWidgetPreferences(payload: WidgetPreferencesPayload): void {
     widgetWindow.setIgnoreMouseEvents(payload.mouseThrough, { forward: true });
   }
   if (typeof payload.opacity === "number") {
-    widgetWindow.setOpacity(Math.max(0.45, Math.min(1, payload.opacity / 100)));
+    widgetWindow.setOpacity(Math.max(0, Math.min(1, payload.opacity / 100)));
   }
 }
 

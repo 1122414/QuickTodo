@@ -30,6 +30,7 @@ import {
 } from "../shared/types";
 
 const MAX_BACKGROUND_BYTES = 1_500_000;
+const SUPPORTED_THEME_IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
 
 function useWorkspace() {
   const [workspace, setWorkspace] = useState<WorkspaceData>(() => loadWorkspace());
@@ -826,8 +827,8 @@ function SettingsDialog({ preferences, onClose, onChange }: SettingsDialogProps)
   const handleImage = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      setImageError("Please choose an image file.");
+    if (!SUPPORTED_THEME_IMAGE_TYPES.has(file.type)) {
+      setImageError("Use a PNG, JPG, or WebP image.");
       return;
     }
     if (file.size > MAX_BACKGROUND_BYTES) {
@@ -865,10 +866,27 @@ function SettingsDialog({ preferences, onClose, onChange }: SettingsDialogProps)
                 </button>
               ))}
             </div>
-            <div className="custom-background-control">
-              <label>Custom background color<input type="color" value={preferences.customBackground?.type === "color" ? preferences.customBackground.value : "#f4ead7"} onChange={(event) => onChange({ theme: "custom", customBackground: { type: "color", value: event.target.value } })} /></label>
-              <label className="file-input-label">Upload background image<input type="file" accept="image/*" onChange={handleImage} /></label>
-              <p>Images stay on this device and must be under 1.5 MB.</p>
+            <div className="custom-theme-entry">
+              <div className="custom-theme-heading">
+                <div><p className="eyebrow">Your theme</p><h4>Custom theme image</h4></div>
+                <span className={preferences.theme === "custom" ? "custom-theme-status is-active" : "custom-theme-status"}>{preferences.theme === "custom" ? "Active" : "Local only"}</span>
+              </div>
+              <p>Upload one image to turn it into your own local QuickTodo theme.</p>
+              <label className="custom-theme-upload">
+                <span>Upload theme image</span>
+                <small>PNG, JPG, or WebP · 1.5 MB max</small>
+                <input aria-label="Upload custom theme image" type="file" accept="image/png,image/jpeg,image/webp" onChange={handleImage} />
+              </label>
+              <div className="theme-image-requirements" aria-label="Theme image requirements">
+                <strong>Image requirements</strong>
+                <ul>
+                  <li>PNG, JPG, or WebP; maximum file size 1.5 MB.</li>
+                  <li>Recommended: 16:9 and at least 1600 × 900 pixels.</li>
+                  <li>Keep task-heavy areas visually quiet for clear text.</li>
+                </ul>
+              </div>
+              <label className="custom-color-control">Fallback color<input type="color" value={preferences.customBackground?.type === "color" ? preferences.customBackground.value : "#f4ead7"} onChange={(event) => onChange({ theme: "custom", customBackground: { type: "color", value: event.target.value } })} /></label>
+              <p className="custom-theme-storage-note">Theme images stay on this device.</p>
               {imageError && <p className="form-error">{imageError}</p>}
             </div>
           </section>
@@ -880,25 +898,26 @@ function SettingsDialog({ preferences, onClose, onChange }: SettingsDialogProps)
               <input
                 aria-label="Main panel opacity"
                 type="range"
-                min="45"
+                min="0"
                 max="100"
                 value={preferences.mainOpacity}
                 onChange={(event) => onChange({ mainOpacity: Number(event.target.value) })}
               />
             </label>
-            <p className="range-hint">Lower values reveal more of the background while keeping tasks readable.</p>
+            <p className="range-hint">At 0%, only the glass layer disappears; task controls remain readable.</p>
             <label className="range-label">
               <span>Widget opacity</span>
               <output>{preferences.widgetOpacity}%</output>
               <input
                 aria-label="Widget opacity"
                 type="range"
-                min="55"
+                min="0"
                 max="100"
                 value={preferences.widgetOpacity}
                 onChange={(event) => onChange({ widgetOpacity: Number(event.target.value) })}
               />
             </label>
+            <p className="range-hint">At 0%, the widget is invisible; restore it here from the main app.</p>
             <fieldset className="text-size-control"><legend>Text size</legend>{(["small", "medium", "large"] as const).map((size) => <button key={size} type="button" className={preferences.textSize === size ? "is-active" : ""} onClick={() => onChange({ textSize: size })}>{size === "small" ? "A" : size === "medium" ? "Aa" : "AA"}</button>)}</fieldset>
             <Toggle label="Always on top" checked={preferences.alwaysOnTop} onChange={(alwaysOnTop) => onChange({ alwaysOnTop })} />
             <Toggle label="Mouse through" checked={preferences.mouseThrough} onChange={(mouseThrough) => onChange({ mouseThrough })} />

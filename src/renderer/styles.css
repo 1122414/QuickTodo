@@ -301,13 +301,25 @@ code { background: color-mix(in srgb, var(--accent) 10%, transparent); border-ra
 .theme-swatch-skadi .theme-thumbnail { background-image: linear-gradient(90deg, rgba(2, 10, 18, .38), rgba(2, 10, 18, 0)), url("./assets/skadi-abyss-theme.webp"); background-position: center, 70% center; background-size: cover; }
 .theme-option strong { font-size: 12px; padding: 0 2px; }
 .theme-option small { color: var(--muted); font-size: 10px; padding: 0 2px 2px; }
-.custom-background-control { background: color-mix(in srgb, var(--accent) 5%, transparent); border-radius: 10px; display: grid; gap: 10px; margin-top: 16px; padding: 12px; }
-.custom-background-control > label { align-items: center; color: var(--muted); display: flex; font-size: 12px; font-weight: 650; gap: 8px; justify-content: space-between; }
-.custom-background-control input[type="color"] { background: transparent; border: 0; border-radius: 5px; height: 27px; padding: 0; width: 38px; }
-.file-input-label { background: var(--surface-strong); border: 1px solid var(--line); border-radius: 7px; color: var(--accent-deep) !important; cursor: pointer; display: inline-flex !important; justify-content: center !important; padding: 8px 9px; }
-.file-input-label input { display: none; }
-.custom-background-control p { color: var(--muted); font-size: 11px; line-height: 1.35; margin: 0; }
-.custom-background-control .form-error { color: var(--danger); }
+.custom-theme-entry { background: color-mix(in srgb, var(--accent) 5%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 14%, var(--line)); border-radius: 12px; display: grid; gap: 10px; margin-top: 16px; padding: 13px; }
+.custom-theme-heading { align-items: flex-start; display: flex; gap: 12px; justify-content: space-between; }
+.custom-theme-heading .eyebrow { margin-bottom: 4px; }
+.custom-theme-heading h4 { font-size: 14px; margin: 0; }
+.custom-theme-status { background: color-mix(in srgb, var(--muted) 10%, transparent); border-radius: 20px; color: var(--muted); font-size: 10px; font-weight: 700; padding: 4px 7px; white-space: nowrap; }
+.custom-theme-status.is-active { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent-deep); }
+.custom-theme-entry > p { color: var(--muted); font-size: 11px; line-height: 1.4; margin: 0; }
+.custom-theme-upload { background: color-mix(in srgb, var(--surface-strong) 65%, transparent); border: 1px dashed color-mix(in srgb, var(--accent) 52%, var(--line)); border-radius: 9px; color: var(--accent-deep); cursor: pointer; display: grid; gap: 3px; padding: 10px 11px; }
+.custom-theme-upload span { font-size: 12px; font-weight: 750; }
+.custom-theme-upload small { color: var(--muted); font-size: 10px; }
+.custom-theme-upload input { display: none; }
+.theme-image-requirements { border-top: 1px solid var(--line); color: var(--muted); font-size: 10.5px; line-height: 1.4; padding-top: 9px; }
+.theme-image-requirements strong { color: var(--ink); font-size: 11px; }
+.theme-image-requirements ul { margin: 5px 0 0; padding-left: 16px; }
+.theme-image-requirements li + li { margin-top: 2px; }
+.custom-color-control { align-items: center; color: var(--muted); display: flex; font-size: 11px; font-weight: 650; gap: 8px; justify-content: space-between; }
+.custom-color-control input[type="color"] { background: transparent; border: 0; border-radius: 5px; height: 27px; padding: 0; width: 38px; }
+.custom-theme-storage-note { font-size: 10px !important; }
+.custom-theme-entry .form-error { color: var(--danger); }
 .widget-settings { display: grid; gap: 15px; align-content: start; }
 .range-label { color: var(--ink); display: grid; font-size: 13px; font-weight: 650; gap: 8px; grid-template-columns: 1fr auto; }
 .range-label output { color: var(--muted); font-weight: 500; }

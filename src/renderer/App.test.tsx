@@ -98,13 +98,15 @@ describe("QuickTodo main experience", () => {
     expect(loadWorkspace().preferences.theme).toBe("skadi");
   });
 
-  it("persists main panel opacity from appearance settings", () => {
+  it("allows both transparency controls to reach zero", () => {
     render(<App />);
 
     fireEvent.click(screen.getByLabelText("Appearance and widget settings"));
-    fireEvent.change(screen.getByRole("slider", { name: "Main panel opacity" }), { target: { value: "54" } });
+    fireEvent.change(screen.getByRole("slider", { name: "Main panel opacity" }), { target: { value: "0" } });
+    fireEvent.change(screen.getByRole("slider", { name: "Widget opacity" }), { target: { value: "0" } });
 
-    expect(loadWorkspace().preferences.mainOpacity).toBe(54);
-    expect(document.querySelector(".app-shell")).toHaveStyle("--main-frame-opacity: 0.54");
+    expect(loadWorkspace().preferences.mainOpacity).toBe(0);
+    expect(loadWorkspace().preferences.widgetOpacity).toBe(0);
+    expect(document.querySelector(".app-shell")).toHaveStyle("--main-frame-opacity: 0");
   });
 });
