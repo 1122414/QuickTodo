@@ -1,4 +1,5 @@
 import { app, BrowserWindow, globalShortcut, ipcMain, Menu, screen } from "electron";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 let mainWindow: BrowserWindow | null = null;
@@ -10,6 +11,103 @@ interface WidgetPreferencesPayload {
   alwaysOnTop?: boolean;
   mouseThrough?: boolean;
   opacity?: number;
+}
+
+interface WorkspacePayload {
+  version: 1;
+  tasks: unknown[];
+  projects: unknown[];
+  tags: unknown[];
+  preferences: Record<string, unknown>;
+}
+
+type WorkspaceSaveResult = { ok: true } | { ok: false; error: string };
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function isStringOrNull(value: unknown): value is string | null {
+  return value === null || typeof value === "string";
+}
+
+function isWorkspacePayload(value: unknown): value is WorkspacePayload {
+  if (!isRecord(value) || value.version !== 1 || !Array.isArray(value.tasks) || !Array.isArray(value.projects) || !Array.isArray(value.tags) || !isRecord(value.preferences)) {
+    return false;
+  }
+  const validTasks = value.tasks.every((task) => isRecord(task)
+    && typeof task.id === "string"
+    && typeof task.title === "string"
+    && typeof task.note === "string"
+    && isStringOrNull(task.projectId)
+    && Array.isArray(task.tagIds)
+    && task.tagIds.every((tagId) => typeof tagId === "string")
+    && isStringOrNull(task.dueDate)
+    && isStringOrNull(task.reminderAt)
+    && (task.status === "open" || task.status === "completed")
+    && typeof task.isPinned === "boolean"
+    && typeof task.order === "number"
+    && typeof task.createdAt === "string"
+    && typeof task.updatedAt === "string"
+    && isStringOrNull(task.completedAt));
+  const validProjects = value.projects.every((project) => isRecord(project)
+    && typeof project.id === "string"
+    && typeof project.name === "string"
+    && typeof project.color === "string"
+    && typeof project.description === "string"
+    && typeof project.archived === "boolean"
+    && typeof project.createdAt === "string");
+  const validTags = value.tags.every((tag) => isRecord(tag)
+    && typeof tag.id === "string"
+    && typeof tag.name === "string"
+    && typeof tag.color === "string");
+  return validTasks && validProjects && validTags;
+}
+
+function workspacePaths(): { workspace: string; backup: string; temporary: string } {
+  const workspace = path.join(app.getPath("userData"), "quicktodo-workspace.json");
+  return { workspace, backup: `${workspace}.backup`, temporary: `${workspace}.temporary` };
+}
+
+function readWorkspaceFile(filePath: string): WorkspacePayload | null {
+  try {
+    const parsed: unknown = JSON.parse(readFileSync(filePath, "utf8"));
+    return isWorkspacePayload(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function loadPersistedWorkspace(): WorkspacePayload | null {
+  const { workspace, backup } = workspacePaths();
+  return readWorkspaceFile(workspace) ?? readWorkspaceFile(backup);
+}
+
+function savePersistedWorkspace(value: unknown): WorkspaceSaveResult {
+  if (!isWorkspacePayload(value)) {
+    return { ok: false, error: "QuickTodo could not save this change because the workspace data is invalid." };
+  }
+
+  const { workspace, backup, temporary } = workspacePaths();
+  try {
+    mkdirSync(path.dirname(workspace), { recursive: true });
+    writeFileSync(temporary, JSON.stringify(value), "utf8");
+    if (existsSync(workspace)) {
+      copyFileSync(workspace, backup);
+    }
+    renameSync(temporary, workspace);
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "QuickTodo could not save this change locally. Your existing data is unchanged." };
+  }
+}
+
+function announceWorkspaceChange(sourceWebContentsId: number): void {
+  BrowserWindow.getAllWindows().forEach((window) => {
+    if (!window.isDestroyed() && window.webContents.id !== sourceWebContentsId) {
+      window.webContents.send("workspace:changed");
+    }
+  });
 }
 
 function getPreloadPath(): string {
@@ -159,6 +257,16 @@ function registerIpcHandlers(): void {
   ipcMain.handle("widget:apply-preferences", (_event, payload: WidgetPreferencesPayload) => {
     applyWidgetPreferences(payload ?? {});
   });
+  ipcMain.on("workspace:load", (event) => {
+    event.returnValue = loadPersistedWorkspace();
+  });
+  ipcMain.on("workspace:save", (event, workspace: unknown) => {
+    const result = savePersistedWorkspace(workspace);
+    event.returnValue = result;
+    if (result.ok) {
+      announceWorkspaceChange(event.sender.id);
+    }
+  });
 }
 
 if (!hasSingleInstanceLock) {
@@ -170,9 +278,13 @@ if (!hasSingleInstanceLock) {
 
   app.whenReady().then(() => {
     createApplicationMenu();
-    mainWindow = createMainWindow();
-    widgetWindow = createWidgetWindow();
     registerIpcHandlers();
+    mainWindow = createMainWindow();
+    mainWindow.webContents.once("did-finish-load", () => {
+      if (!widgetWindow || widgetWindow.isDestroyed()) {
+        widgetWindow = createWidgetWindow();
+      }
+    });
 
     globalShortcut.register("CommandOrControl+Shift+Space", () => {
       toggleWidgetWindow();

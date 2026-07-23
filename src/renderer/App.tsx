@@ -881,12 +881,35 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
   return <label className="toggle-row"><span>{label}</span><input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} /><i aria-hidden="true" /></label>;
 }
 
+interface WidgetTaskGroup {
+  id: string;
+  project: Project | null;
+  tasks: Task[];
+}
+
+function groupWidgetTasks(tasks: Task[], projects: Project[]): WidgetTaskGroup[] {
+  const projectsById = new Map(projects.map((project) => [project.id, project]));
+  const groups = new Map<string, WidgetTaskGroup>();
+  tasks.forEach((task) => {
+    const project = task.projectId ? projectsById.get(task.projectId) ?? null : null;
+    const id = project?.id ?? "inbox";
+    const group = groups.get(id) ?? { id, project, tasks: [] };
+    group.tasks.push(task);
+    groups.set(id, group);
+  });
+  return [...groups.values()];
+}
+
 function Widget(): React.JSX.Element {
   const { workspace, updateWorkspace } = useWorkspace();
   const [value, setValue] = useState("");
   const todayTasks = useMemo(
     () => sortTasks(workspace.tasks.filter((task) => task.status === "open" && (task.isPinned || isTaskDueToday(task) || isTaskOverdue(task)))).slice(0, 6),
     [workspace.tasks]
+  );
+  const taskGroups = useMemo(
+    () => groupWidgetTasks(todayTasks, workspace.projects),
+    [todayTasks, workspace.projects]
   );
   const updateTask = (taskId: string, patch: Partial<Task>) => updateWorkspace((current) => ({ ...current, tasks: current.tasks.map((task) => task.id === taskId ? { ...task, ...patch, updatedAt: new Date().toISOString() } : task) }));
   const addTask = (event: React.FormEvent<HTMLFormElement>) => {
@@ -922,7 +945,18 @@ function Widget(): React.JSX.Element {
       <section className="widget-card">
         <header className="widget-header drag-region"><div><p>YOUR DESK</p><h1>Today</h1></div><div className="widget-actions no-drag"><button type="button" onClick={() => void window.quickTodoDesktop?.showMainWindow()} title="Open QuickTodo" aria-label="Open QuickTodo">↗</button><button type="button" onClick={() => void window.quickTodoDesktop?.toggleWidget()} title="Hide widget" aria-label="Hide widget">×</button></div></header>
         <div className="widget-task-list">
-          {todayTasks.map((task) => <label className="widget-task no-drag" key={task.id}><input type="checkbox" checked={false} onChange={() => updateTask(task.id, { status: "completed", completedAt: new Date().toISOString() })} aria-label={`Complete ${task.title}`} /><span className="widget-check" aria-hidden="true">✓</span><span className="widget-task-title">{task.title}</span>{task.dueDate && <small className={isTaskOverdue(task) ? "is-overdue" : ""}>{formatDueDate(task.dueDate)}</small>}</label>)}
+          {taskGroups.map((group) => (
+            <section className="widget-project-group" key={group.id} aria-label={`${group.project?.name ?? "Inbox"} tasks`}>
+              <div className="widget-project-heading">
+                <i className="widget-project-dot" style={{ backgroundColor: group.project?.color ?? "var(--muted)" }} />
+                <span>{group.project?.name ?? "Inbox"}</span>
+                <small>{group.tasks.length}</small>
+              </div>
+              <div className="widget-project-tasks">
+                {group.tasks.map((task) => <label className="widget-task no-drag" key={task.id}><input type="checkbox" checked={task.status === "completed"} onChange={() => updateTask(task.id, { status: "completed", completedAt: new Date().toISOString() })} aria-label={`Complete ${task.title}`} /><span className="widget-check" aria-hidden="true">✓</span><span className="widget-task-title">{task.title}</span>{task.dueDate && <small className={isTaskOverdue(task) ? "is-overdue" : ""}>{formatDueDate(task.dueDate)}</small>}</label>)}
+              </div>
+            </section>
+          ))}
           {todayTasks.length === 0 && <div className="widget-empty"><span>✦</span><p>Nothing urgent here yet.</p><small>Pin a task or give it a date.</small></div>}
         </div>
         <form className="widget-quick-add no-drag" onSubmit={addTask}><span>+</span><input value={value} onChange={(event) => setValue(event.target.value)} placeholder="Quick add a task" aria-label="Quick add a task" /><button type="submit" aria-label="Add task">↵</button></form>

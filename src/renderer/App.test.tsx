@@ -1,11 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
+import { STORAGE_KEY, createEmptyWorkspace } from "../shared/storage";
 import { App } from "./App";
 
 describe("QuickTodo main experience", () => {
   beforeEach(() => {
     window.localStorage.clear();
     window.history.replaceState({}, "", "/");
+    delete window.quickTodoDesktop;
   });
 
   it("creates a tagged task from quick add and shows its date", () => {
@@ -33,5 +35,56 @@ describe("QuickTodo main experience", () => {
     fireEvent.change(screen.getByLabelText("Search tasks"), { target: { value: "landlord" } });
     expect(screen.getByRole("heading", { name: "Reply to landlord" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Design desk widget" })).not.toBeInTheDocument();
+  });
+
+  it("groups widget tasks under their project labels", () => {
+    const workspace = createEmptyWorkspace();
+    workspace.projects.push({
+      id: "project_smartrun",
+      name: "SmartRun",
+      description: "",
+      color: "#3977eb",
+      archived: false,
+      createdAt: "2026-07-23T00:00:00.000Z"
+    });
+    workspace.tasks.push(
+      {
+        id: "task_project",
+        title: "Ship project task",
+        note: "",
+        projectId: "project_smartrun",
+        tagIds: [],
+        dueDate: null,
+        reminderAt: null,
+        status: "open",
+        isPinned: true,
+        order: 0,
+        createdAt: "2026-07-23T00:00:00.000Z",
+        updatedAt: "2026-07-23T00:00:00.000Z",
+        completedAt: null
+      },
+      {
+        id: "task_inbox",
+        title: "Ship inbox task",
+        note: "",
+        projectId: null,
+        tagIds: [],
+        dueDate: null,
+        reminderAt: null,
+        status: "open",
+        isPinned: true,
+        order: 1,
+        createdAt: "2026-07-23T00:00:00.000Z",
+        updatedAt: "2026-07-23T00:00:00.000Z",
+        completedAt: null
+      }
+    );
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(workspace));
+    window.history.replaceState({}, "", "/?widget=1");
+
+    render(<App />);
+
+    expect(screen.getByLabelText("SmartRun tasks")).toHaveTextContent("Ship project task");
+    expect(screen.getByLabelText("Inbox tasks")).toHaveTextContent("Ship inbox task");
   });
 });

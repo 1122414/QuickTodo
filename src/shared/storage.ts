@@ -37,7 +37,14 @@ function isWorkspaceData(value: unknown): value is WorkspaceData {
   );
 }
 
-export function loadWorkspace(storage: Storage = window.localStorage): WorkspaceData {
+function normalizeWorkspace(workspace: WorkspaceData): WorkspaceData {
+  return {
+    ...workspace,
+    preferences: { ...defaultPreferences, ...workspace.preferences }
+  };
+}
+
+function loadLegacyWorkspace(storage: Storage): WorkspaceData {
   try {
     const serialized = storage.getItem(STORAGE_KEY);
     if (!serialized) {
@@ -47,19 +54,36 @@ export function loadWorkspace(storage: Storage = window.localStorage): Workspace
     if (!isWorkspaceData(parsed)) {
       return createEmptyWorkspace();
     }
-    return {
-      ...parsed,
-      preferences: { ...defaultPreferences, ...parsed.preferences }
-    };
+    return normalizeWorkspace(parsed);
   } catch {
     return createEmptyWorkspace();
   }
+}
+
+export function loadWorkspace(storage: Storage = window.localStorage): WorkspaceData {
+  const desktop = window.quickTodoDesktop;
+  if (!desktop) {
+    return loadLegacyWorkspace(storage);
+  }
+
+  const persistedWorkspace = desktop.loadWorkspace();
+  if (isWorkspaceData(persistedWorkspace)) {
+    return normalizeWorkspace(persistedWorkspace);
+  }
+
+  const legacyWorkspace = loadLegacyWorkspace(storage);
+  desktop.saveWorkspace(legacyWorkspace);
+  return legacyWorkspace;
 }
 
 export function saveWorkspace(
   workspace: WorkspaceData,
   storage: Storage = window.localStorage
 ): { ok: true } | { ok: false; error: string } {
+  const desktop = window.quickTodoDesktop;
+  if (desktop) {
+    return desktop.saveWorkspace(workspace);
+  }
   try {
     storage.setItem(STORAGE_KEY, JSON.stringify(workspace));
     return { ok: true };
@@ -72,6 +96,9 @@ export function saveWorkspace(
 }
 
 export function announceWorkspaceChange(): void {
+  if (window.quickTodoDesktop) {
+    return;
+  }
   if (typeof BroadcastChannel === "undefined") {
     return;
   }
@@ -81,6 +108,11 @@ export function announceWorkspaceChange(): void {
 }
 
 export function subscribeToWorkspaceChanges(onChange: () => void): () => void {
+  const desktop = window.quickTodoDesktop;
+  if (desktop) {
+    return desktop.onWorkspaceChanged(onChange);
+  }
+
   const onStorage = (event: StorageEvent) => {
     if (event.key === STORAGE_KEY) {
       onChange();
