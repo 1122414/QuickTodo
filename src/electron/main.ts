@@ -4,6 +4,7 @@ import path from "node:path";
 let mainWindow: BrowserWindow | null = null;
 let widgetWindow: BrowserWindow | null = null;
 let isQuitting = false;
+const hasSingleInstanceLock = app.requestSingleInstanceLock();
 
 interface WidgetPreferencesPayload {
   alwaysOnTop?: boolean;
@@ -160,25 +161,33 @@ function registerIpcHandlers(): void {
   });
 }
 
-app.whenReady().then(() => {
-  createApplicationMenu();
-  mainWindow = createMainWindow();
-  widgetWindow = createWidgetWindow();
-  registerIpcHandlers();
-
-  globalShortcut.register("CommandOrControl+Shift+Space", () => {
-    toggleWidgetWindow();
-  });
-
-  app.on("activate", () => {
+if (!hasSingleInstanceLock) {
+  app.quit();
+} else {
+  app.on("second-instance", () => {
     showMainWindow();
   });
-});
 
-app.on("before-quit", () => {
-  isQuitting = true;
-});
+  app.whenReady().then(() => {
+    createApplicationMenu();
+    mainWindow = createMainWindow();
+    widgetWindow = createWidgetWindow();
+    registerIpcHandlers();
 
-app.on("will-quit", () => {
-  globalShortcut.unregisterAll();
-});
+    globalShortcut.register("CommandOrControl+Shift+Space", () => {
+      toggleWidgetWindow();
+    });
+
+    app.on("activate", () => {
+      showMainWindow();
+    });
+  });
+
+  app.on("before-quit", () => {
+    isQuitting = true;
+  });
+
+  app.on("will-quit", () => {
+    globalShortcut.unregisterAll();
+  });
+}
