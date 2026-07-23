@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist-electron/
+release/
+coverage/
+output/
+.DS_Store
+*.log
