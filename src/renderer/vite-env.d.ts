@@ -10,7 +10,6 @@ declare global {
       applyWidgetPreferences: (preferences: {
         alwaysOnTop?: boolean;
         mouseThrough?: boolean;
-        opacity?: number;
       }) => Promise<void>;
       loadWorkspace: () => WorkspaceData | null;
       saveWorkspace: (workspace: WorkspaceData) => { ok: true } | { ok: false; error: string };

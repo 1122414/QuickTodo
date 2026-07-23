@@ -29,6 +29,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   --success: #597f45;
   --danger: #bd4e5d;
   --frame-rgb: 255 253 249;
+  --widget-rgb: 255 253 249;
+  --widget-rgb-deep: 253 245 216;
 }
 
 .theme-midnight {
@@ -47,6 +49,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   --success: #91c879;
   --danger: #ff95a2;
   --frame-rgb: 21 31 49;
+  --widget-rgb: 23 33 56;
+  --widget-rgb-deep: 38 54 84;
 }
 
 .theme-botanical {
@@ -65,6 +69,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   --success: #547d43;
   --danger: #ba4f5d;
   --frame-rgb: 255 254 248;
+  --widget-rgb: 255 254 248;
+  --widget-rgb-deep: 237 241 215;
 }
 
 .theme-skadi {
@@ -84,6 +90,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   --danger: #f07182;
   --frame-rgb: 4 16 29;
   --frame-rgb-secondary: 7 24 39;
+  --widget-rgb: 7 21 34;
+  --widget-rgb-deep: 12 43 58;
 }
 
 .theme-custom {
@@ -102,6 +110,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   --success: #537b42;
   --danger: #b64f5d;
   --frame-rgb: 255 255 255;
+  --widget-rgb: 255 255 255;
+  --widget-rgb-deep: 255 248 220;
 }
 
 .app-shell {
@@ -139,6 +149,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   position: absolute;
 }
 .theme-skadi .app-background::after { background: linear-gradient(90deg, rgba(2, 9, 16, .3), transparent 56%), radial-gradient(circle at 72% 25%, rgba(67, 225, 239, .16), transparent 27%), radial-gradient(circle at 86% 70%, rgba(217, 75, 104, .13), transparent 24%); }
+.app-shell.is-main-background-clear .application-frame, .app-shell.is-main-background-clear .sidebar { backdrop-filter: none; }
+.app-shell.is-main-background-clear .sidebar { background: transparent; }
+.theme-skadi.is-main-background-clear .app-background { background-image: url("./assets/skadi-abyss-theme.webp"); }
+.theme-skadi.is-main-background-clear .app-background::after { background: none; }
+.theme-custom.is-main-background-clear .app-background { background-image: var(--custom-background-image); }
+.theme-custom.is-main-background-clear .app-background::after { background: none; }
 
 .application-frame {
   background: rgb(var(--frame-rgb) / var(--main-frame-opacity, .68));
@@ -344,11 +360,12 @@ code { background: color-mix(in srgb, var(--accent) 10%, transparent); border-ra
 .toast button { background: transparent; border: 0; color: #fff; font-size: 19px; }
 
 .widget-shell { background: transparent; color: var(--ink); min-height: 100vh; padding: 9px; }
-.widget-card { background: linear-gradient(120deg, color-mix(in srgb, var(--paper) 94%, white), var(--paper)); border: 1px solid color-mix(in srgb, var(--paper-deep) 74%, var(--line)); border-radius: 19px 19px 23px 19px; box-shadow: 0 12px 28px var(--shadow); display: flex; flex-direction: column; min-height: calc(100vh - 18px); overflow: hidden; position: relative; }
+.widget-card { background: linear-gradient(120deg, rgb(var(--widget-rgb) / var(--widget-frame-opacity, .92)), rgb(var(--widget-rgb-deep) / var(--widget-frame-opacity, .92))); border: 1px solid color-mix(in srgb, var(--paper-deep) 74%, var(--line)); border-radius: 19px 19px 23px 19px; box-shadow: 0 12px 28px var(--shadow); display: flex; flex-direction: column; min-height: calc(100vh - 18px); overflow: hidden; position: relative; }
 .widget-card::after { background: linear-gradient(135deg, transparent 47%, color-mix(in srgb, var(--paper-deep) 74%, transparent) 50%, var(--paper-deep)); content: ""; height: 26px; position: absolute; right: 0; top: 0; width: 26px; }
-.theme-custom .widget-card { background-color: var(--custom-background-color, var(--paper)); background-image: var(--custom-background-image), linear-gradient(120deg, color-mix(in srgb, var(--paper) 94%, white), var(--paper)); background-position: center; background-size: cover; }
-.theme-skadi .widget-card { background-color: #071522; background-image: linear-gradient(118deg, rgba(2, 11, 20, .92) 0%, rgba(3, 15, 26, .76) 53%, rgba(4, 16, 28, .38) 100%), url("./assets/skadi-abyss-theme.webp"); background-position: center, 76% center; background-size: cover; border-color: rgba(112, 231, 241, .38); box-shadow: 0 15px 34px rgba(0, 0, 0, .62), inset 0 1px 0 rgba(210, 250, 255, .16); }
+.theme-custom .widget-card { background-color: color-mix(in srgb, var(--custom-background-color, var(--paper)) var(--widget-frame-opacity-percent, 92%), transparent); background-image: var(--custom-background-image), linear-gradient(120deg, rgb(var(--widget-rgb) / var(--widget-frame-opacity, .92)), rgb(var(--widget-rgb-deep) / var(--widget-frame-opacity, .92))); background-position: center; background-size: cover; }
+.theme-skadi .widget-card { background-color: rgb(7 21 34 / var(--widget-frame-opacity, .92)); background-image: linear-gradient(118deg, rgb(2 11 20 / var(--widget-frame-opacity, .92)) 0%, rgb(3 15 26 / var(--widget-overlay-medium-opacity, .76)) 53%, rgb(4 16 28 / var(--widget-overlay-light-opacity, .38)) 100%), url("./assets/skadi-abyss-theme.webp"); background-position: center, 76% center; background-size: cover; border-color: rgba(112, 231, 241, .38); box-shadow: 0 15px 34px rgba(0, 0, 0, .62), inset 0 1px 0 rgba(210, 250, 255, .16); }
 .theme-skadi .widget-card::after { background: linear-gradient(135deg, transparent 47%, rgba(69, 223, 234, .44) 50%, rgba(12, 67, 86, .9)); }
+.widget-shell.is-widget-background-clear .widget-card::after { opacity: 0; }
 .widget-header { align-items: flex-start; display: flex; justify-content: space-between; padding: 20px 19px 13px; }
 .widget-header p { color: var(--accent-deep); font-size: 9px; font-weight: 800; letter-spacing: .13em; margin: 0 0 4px; }
 .widget-header h1 { font-size: 25px; letter-spacing: -.05em; line-height: 1; margin: 0; }

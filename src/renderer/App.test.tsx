@@ -103,10 +103,22 @@ describe("QuickTodo main experience", () => {
 
     fireEvent.click(screen.getByLabelText("Appearance and widget settings"));
     fireEvent.change(screen.getByRole("slider", { name: "Main panel opacity" }), { target: { value: "0" } });
-    fireEvent.change(screen.getByRole("slider", { name: "Widget opacity" }), { target: { value: "0" } });
+    fireEvent.change(screen.getByRole("slider", { name: "Widget background opacity" }), { target: { value: "0" } });
 
     expect(loadWorkspace().preferences.mainOpacity).toBe(0);
     expect(loadWorkspace().preferences.widgetOpacity).toBe(0);
     expect(document.querySelector(".app-shell")).toHaveStyle("--main-frame-opacity: 0");
+    expect(document.querySelector(".app-shell")).toHaveClass("is-main-background-clear");
+  });
+
+  it("uses clear background mode for a zero-opacity widget", () => {
+    const workspace = createEmptyWorkspace();
+    workspace.preferences.widgetOpacity = 0;
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(workspace));
+    window.history.replaceState({}, "", "/?widget=1");
+
+    render(<App />);
+
+    expect(document.querySelector(".widget-shell")).toHaveClass("is-widget-background-clear");
   });
 });

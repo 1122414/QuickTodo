@@ -61,8 +61,7 @@ function useWorkspace() {
   useEffect(() => {
     void window.quickTodoDesktop?.applyWidgetPreferences({
       alwaysOnTop: workspace.preferences.alwaysOnTop,
-      mouseThrough: workspace.preferences.mouseThrough,
-      opacity: workspace.preferences.widgetOpacity
+      mouseThrough: workspace.preferences.mouseThrough
     });
   }, [workspace.preferences]);
 
@@ -70,8 +69,13 @@ function useWorkspace() {
 }
 
 function getAppStyle(preferences: Preferences): React.CSSProperties {
+  const widgetOpacity = preferences.widgetOpacity / 100;
   const style = {
-    "--main-frame-opacity": String(preferences.mainOpacity / 100)
+    "--main-frame-opacity": String(preferences.mainOpacity / 100),
+    "--widget-frame-opacity": String(widgetOpacity),
+    "--widget-frame-opacity-percent": `${preferences.widgetOpacity}%`,
+    "--widget-overlay-medium-opacity": String(widgetOpacity * 0.83),
+    "--widget-overlay-light-opacity": String(widgetOpacity * 0.41)
   } as React.CSSProperties;
   if (!preferences.customBackground) {
     return style;
@@ -299,7 +303,7 @@ function MainApp(): React.JSX.Element {
     setSelectedTaskId(null);
   };
 
-  const rootClass = `app-shell theme-${workspace.preferences.theme}`;
+  const rootClass = `app-shell theme-${workspace.preferences.theme}${workspace.preferences.mainOpacity === 0 ? " is-main-background-clear" : ""}`;
   return (
     <main className={rootClass} style={getAppStyle(workspace.preferences)}>
       <div className="app-background" aria-hidden="true" />
@@ -904,12 +908,12 @@ function SettingsDialog({ preferences, onClose, onChange }: SettingsDialogProps)
                 onChange={(event) => onChange({ mainOpacity: Number(event.target.value) })}
               />
             </label>
-            <p className="range-hint">At 0%, only the glass layer disappears; task controls remain readable.</p>
+            <p className="range-hint">At 0%, glass and blur disappear so the background stays sharp.</p>
             <label className="range-label">
-              <span>Widget opacity</span>
+              <span>Widget background opacity</span>
               <output>{preferences.widgetOpacity}%</output>
               <input
-                aria-label="Widget opacity"
+                aria-label="Widget background opacity"
                 type="range"
                 min="0"
                 max="100"
@@ -917,7 +921,7 @@ function SettingsDialog({ preferences, onClose, onChange }: SettingsDialogProps)
                 onChange={(event) => onChange({ widgetOpacity: Number(event.target.value) })}
               />
             </label>
-            <p className="range-hint">At 0%, the widget is invisible; restore it here from the main app.</p>
+            <p className="range-hint">At 0%, the widget background stays sharp while controls remain available.</p>
             <fieldset className="text-size-control"><legend>Text size</legend>{(["small", "medium", "large"] as const).map((size) => <button key={size} type="button" className={preferences.textSize === size ? "is-active" : ""} onClick={() => onChange({ textSize: size })}>{size === "small" ? "A" : size === "medium" ? "Aa" : "AA"}</button>)}</fieldset>
             <Toggle label="Always on top" checked={preferences.alwaysOnTop} onChange={(alwaysOnTop) => onChange({ alwaysOnTop })} />
             <Toggle label="Mouse through" checked={preferences.mouseThrough} onChange={(mouseThrough) => onChange({ mouseThrough })} />
@@ -994,7 +998,7 @@ function Widget(): React.JSX.Element {
     setValue("");
   };
   return (
-    <main className={`widget-shell theme-${workspace.preferences.theme} text-${workspace.preferences.textSize}`} style={getAppStyle(workspace.preferences)}>
+    <main className={`widget-shell theme-${workspace.preferences.theme} text-${workspace.preferences.textSize}${workspace.preferences.widgetOpacity === 0 ? " is-widget-background-clear" : ""}`} style={getAppStyle(workspace.preferences)}>
       <section className="widget-card">
         <header className="widget-header drag-region"><div><p>YOUR DESK</p><h1>Today</h1></div><div className="widget-actions no-drag"><button type="button" onClick={() => void window.quickTodoDesktop?.showMainWindow()} title="Open QuickTodo" aria-label="Open QuickTodo">↗</button><button type="button" onClick={() => void window.quickTodoDesktop?.toggleWidget()} title="Hide widget" aria-label="Hide widget">×</button></div></header>
         <div className="widget-task-list">

@@ -10,7 +10,6 @@ const hasSingleInstanceLock = app.requestSingleInstanceLock();
 interface WidgetPreferencesPayload {
   alwaysOnTop?: boolean;
   mouseThrough?: boolean;
-  opacity?: number;
 }
 
 interface WorkspacePayload {
@@ -222,9 +221,6 @@ function applyWidgetPreferences(payload: WidgetPreferencesPayload): void {
   }
   if (typeof payload.mouseThrough === "boolean") {
     widgetWindow.setIgnoreMouseEvents(payload.mouseThrough, { forward: true });
-  }
-  if (typeof payload.opacity === "number") {
-    widgetWindow.setOpacity(Math.max(0, Math.min(1, payload.opacity / 100)));
   }
 }
 

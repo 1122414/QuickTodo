@@ -6,7 +6,6 @@ contextBridge.exposeInMainWorld("quickTodoDesktop", {
   applyWidgetPreferences: (preferences: {
     alwaysOnTop?: boolean;
     mouseThrough?: boolean;
-    opacity?: number;
   }): Promise<void> => ipcRenderer.invoke("widget:apply-preferences", preferences),
   loadWorkspace: (): unknown => ipcRenderer.sendSync("workspace:load"),
   saveWorkspace: (workspace: unknown): unknown => ipcRenderer.sendSync("workspace:save", workspace),
