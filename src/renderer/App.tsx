@@ -1,5 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
+import {
+  IconCheck,
+  IconClock,
+  IconCornerDownLeft,
+  IconExternal,
+  IconInbox,
+  IconList,
+  IconPin,
+  IconPlus,
+  IconSearch,
+  IconSettings,
+  IconSparkle,
+  IconWidget,
+  IconX
+} from "./icons";
 import remarkGfm from "remark-gfm";
 import {
   announceWorkspaceChange,
@@ -65,7 +80,9 @@ function useWorkspace() {
     });
   }, [workspace.preferences]);
 
-  return { workspace, updateWorkspace, saveError, clearSaveError: () => setSaveError(null) };
+  const clearSaveError = useCallback(() => setSaveError(null), []);
+
+  return { workspace, updateWorkspace, saveError, clearSaveError };
 }
 
 function getAppStyle(preferences: Preferences): React.CSSProperties {
@@ -103,6 +120,20 @@ function getAppStyle(preferences: Preferences): React.CSSProperties {
 
 function isWidgetMode(): boolean {
   return new URLSearchParams(window.location.search).get("widget") === "1";
+}
+
+/** Escape-to-close + backdrop-click-to-close behavior shared by all modals. */
+function useModalDismiss(onClose: () => void) {
+  useEffect(() => {
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [onClose]);
+  return (event: React.MouseEvent<HTMLDivElement>) => {
+    if (event.target === event.currentTarget) onClose();
+  };
 }
 
 function mainViewTitle(view: MainView, workspace: WorkspaceData, query: string): string {
@@ -161,6 +192,7 @@ function MainApp(): React.JSX.Element {
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isProjectComposerOpen, setIsProjectComposerOpen] = useState(false);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -185,6 +217,12 @@ function MainApp(): React.JSX.Element {
     [workspace, view, query]
   );
   const selectedTask = workspace.tasks.find((task) => task.id === selectedTaskId) ?? null;
+
+  useEffect(() => {
+    if (!saveError) return;
+    const timer = window.setTimeout(clearSaveError, 4000);
+    return () => window.clearTimeout(timer);
+  }, [saveError, clearSaveError]);
 
   const updateTask = useCallback(
     (taskId: string, patch: Partial<Task>) => {
@@ -265,18 +303,23 @@ function MainApp(): React.JSX.Element {
     [updateWorkspace, workspace.projects.length]
   );
 
-  const deleteTask = useCallback(
-    (taskId: string) => {
-      const target = workspace.tasks.find((task) => task.id === taskId);
-      if (!target || !window.confirm(`Delete “${target.title}”? This cannot be undone.`)) return;
-      updateWorkspace((current) => ({
-        ...current,
-        tasks: current.tasks.filter((task) => task.id !== taskId)
-      }));
-      setSelectedTaskId(null);
-    },
-    [updateWorkspace, workspace.tasks]
-  );
+  const deleteTask = useCallback((taskId: string) => {
+    setPendingDeleteId(taskId);
+  }, []);
+
+  const confirmDeleteTask = useCallback(() => {
+    if (!pendingDeleteId) return;
+    updateWorkspace((current) => ({
+      ...current,
+      tasks: current.tasks.filter((task) => task.id !== pendingDeleteId)
+    }));
+    setPendingDeleteId(null);
+    setSelectedTaskId(null);
+  }, [pendingDeleteId, updateWorkspace]);
+
+  const pendingDeleteTask = pendingDeleteId
+    ? workspace.tasks.find((task) => task.id === pendingDeleteId) ?? null
+    : null;
 
   const addTagToTask = useCallback(
     (task: Task, name: string) => {
@@ -320,11 +363,11 @@ function MainApp(): React.JSX.Element {
       <section className="application-frame">
         <header className="topbar">
           <button className="brand" type="button" onClick={() => openView({ kind: "today" })}>
-            <span className="brand-mark">✓</span>
+            <span className="brand-mark"><IconCheck size={13} /></span>
             <span>QuickTodo</span>
           </button>
           <label className="search-box">
-            <span aria-hidden="true">⌕</span>
+            <IconSearch />
             <input
               ref={searchRef}
               aria-label="Search tasks"
@@ -346,7 +389,7 @@ function MainApp(): React.JSX.Element {
               aria-label="Show or hide desktop widget"
               onClick={() => void window.quickTodoDesktop?.toggleWidget()}
             >
-              ⧉
+              <IconWidget />
             </button>
             <button
               className="icon-button"
@@ -355,7 +398,7 @@ function MainApp(): React.JSX.Element {
               aria-label="Appearance and widget settings"
               onClick={() => setIsSettingsOpen(true)}
             >
-              ⚙
+              <IconSettings />
             </button>
           </div>
         </header>
@@ -366,21 +409,21 @@ function MainApp(): React.JSX.Element {
               <SidebarButton
                 active={view.kind === "today"}
                 label="Today"
-                icon="◷"
+                icon={<IconClock />}
                 count={workspace.tasks.filter((task) => task.status === "open" && (isTaskDueToday(task) || isTaskOverdue(task) || task.isPinned)).length}
                 onClick={() => openView({ kind: "today" })}
               />
               <SidebarButton
                 active={view.kind === "inbox"}
                 label="Inbox"
-                icon="⌑"
+                icon={<IconInbox />}
                 count={workspace.tasks.filter((task) => task.projectId === null && task.status === "open").length}
                 onClick={() => openView({ kind: "inbox" })}
               />
               <SidebarButton
                 active={view.kind === "all"}
                 label="All tasks"
-                icon="☷"
+                icon={<IconList />}
                 onClick={() => openView({ kind: "all" })}
               />
             </nav>
@@ -395,7 +438,7 @@ function MainApp(): React.JSX.Element {
                   title="Create project"
                   onClick={() => setIsProjectComposerOpen(true)}
                 >
-                  +
+                  <IconPlus />
                 </button>
               </div>
               <div className="sidebar-list">
@@ -444,9 +487,11 @@ function MainApp(): React.JSX.Element {
                 <h1>{mainViewTitle(view, workspace, query)}</h1>
                 <p>{mainViewDescription(view)}</p>
               </div>
-              <button className="soft-button" type="button" onClick={() => openView({ kind: "inbox" })}>
-                View inbox
-              </button>
+              {view.kind !== "inbox" && (
+                <button className="soft-button" type="button" onClick={() => openView({ kind: "inbox" })}>
+                  View inbox
+                </button>
+              )}
             </div>
 
             {view.kind === "project" && (() => {
@@ -462,6 +507,8 @@ function MainApp(): React.JSX.Element {
             <TaskList
               tasks={tasks}
               workspace={workspace}
+              view={view}
+              query={query}
               selectedTaskId={selectedTaskId}
               showCompleted={workspace.preferences.showCompleted || view.kind === "search"}
               onToggleTask={(task) =>
@@ -511,10 +558,19 @@ function MainApp(): React.JSX.Element {
           }
         />
       )}
+      {pendingDeleteTask && (
+        <ConfirmDialog
+          title="Delete task?"
+          message={`Delete “${pendingDeleteTask.title}”? This cannot be undone.`}
+          confirmLabel="Delete task"
+          onConfirm={confirmDeleteTask}
+          onCancel={() => setPendingDeleteId(null)}
+        />
+      )}
       {saveError && (
         <div className="toast" role="alert">
           <span>{saveError}</span>
-          <button type="button" onClick={clearSaveError} aria-label="Dismiss message">×</button>
+          <button type="button" onClick={clearSaveError} aria-label="Dismiss message"><IconX /></button>
         </div>
       )}
     </main>
@@ -524,7 +580,7 @@ function MainApp(): React.JSX.Element {
 interface SidebarButtonProps {
   active: boolean;
   label: string;
-  icon: string;
+  icon: React.ReactNode;
   count?: number;
   onClick: () => void;
 }
@@ -549,7 +605,7 @@ function QuickAdd({ onAdd }: { onAdd: (input: string) => void }): React.JSX.Elem
   };
   return (
     <form className="quick-add" onSubmit={submit}>
-      <span aria-hidden="true">+</span>
+      <span aria-hidden="true"><IconPlus size={17} /></span>
       <input
         value={value}
         onChange={(event) => setValue(event.target.value)}
@@ -564,6 +620,8 @@ function QuickAdd({ onAdd }: { onAdd: (input: string) => void }): React.JSX.Elem
 interface TaskListProps {
   tasks: Task[];
   workspace: WorkspaceData;
+  view: MainView;
+  query: string;
   selectedTaskId: string | null;
   showCompleted: boolean;
   onToggleTask: (task: Task) => void;
@@ -574,6 +632,8 @@ interface TaskListProps {
 function TaskList({
   tasks,
   workspace,
+  view,
+  query,
   selectedTaskId,
   showCompleted,
   onToggleTask,
@@ -583,11 +643,34 @@ function TaskList({
   const openTasks = tasks.filter((task) => task.status === "open");
   const completedTasks = tasks.filter((task) => task.status === "completed");
   if (openTasks.length === 0 && (!showCompleted || completedTasks.length === 0)) {
+    const emptyCopy =
+      view.kind === "search"
+        ? {
+            heading: "No results found",
+            body: query
+              ? `Nothing matches “${query}”. Try a different search.`
+              : "Type in the search box above to find tasks."
+          }
+        : view.kind === "project" || view.kind === "tag"
+          ? {
+              heading: "Nothing here yet",
+              body: "Add a task above and it will show up in this view."
+            }
+          : null;
     return (
       <div className="empty-state">
-        <span className="empty-state-mark">✦</span>
-        <h2>Your desk is clear</h2>
-        <p>Add a task above. You can include <code>#tags</code>, <code>today</code>, or a date.</p>
+        <span className="empty-state-mark"><IconSparkle /></span>
+        {emptyCopy ? (
+          <>
+            <h2>{emptyCopy.heading}</h2>
+            <p>{emptyCopy.body}</p>
+          </>
+        ) : (
+          <>
+            <h2>Your desk is clear</h2>
+            <p>Add a task above. You can include <code>#tags</code>, <code>today</code>, or a date.</p>
+          </>
+        )}
       </div>
     );
   }
@@ -662,7 +745,6 @@ function TaskCard({ task, projects, tags, selected, onToggle, onSelect, onToggle
       <div className="task-card-body">
         <div className="task-card-title-row">
           <h3>{task.title}</h3>
-          {task.isPinned && <span className="pin-indicator" title="Pinned">⌖</span>}
         </div>
         <div className="task-meta">
           {project && <span className="project-pill"><i style={{ backgroundColor: project.color }} />{project.name}</span>}
@@ -680,7 +762,7 @@ function TaskCard({ task, projects, tags, selected, onToggle, onSelect, onToggle
           onTogglePinned();
         }}
       >
-        ⌖
+        <IconPin />
       </button>
     </article>
   );
@@ -720,7 +802,7 @@ function TaskDetail({ task, workspace, onClose, onUpdate, onDelete, onAddTag, on
     <aside className="detail-panel" aria-label="Task details">
       <div className="detail-panel-header">
         <span className="detail-kicker">Task detail</span>
-        <button className="icon-button" type="button" onClick={onClose} aria-label="Close task details">×</button>
+        <button className="icon-button" type="button" onClick={onClose} aria-label="Close task details"><IconX /></button>
       </div>
       <div className="detail-scroll">
         <div className="detail-title-row">
@@ -802,7 +884,7 @@ function TaskDetail({ task, workspace, onClose, onUpdate, onDelete, onAddTag, on
         </section>
       </div>
       <footer className="detail-footer">
-        <button className={`secondary-button ${task.isPinned ? "is-active" : ""}`} type="button" onClick={() => onUpdate({ isPinned: !task.isPinned })}>⌖ {task.isPinned ? "Pinned" : "Pin"}</button>
+        <button className={`secondary-button pin-toggle-button ${task.isPinned ? "is-active" : ""}`} type="button" onClick={() => onUpdate({ isPinned: !task.isPinned })}><IconPin /> {task.isPinned ? "Pinned" : "Pin"}</button>
         <button className="danger-button" type="button" onClick={onDelete}>Delete</button>
       </footer>
     </aside>
@@ -812,20 +894,48 @@ function TaskDetail({ task, workspace, onClose, onUpdate, onDelete, onAddTag, on
 function ProjectComposer({ onClose, onSave }: { onClose: () => void; onSave: (name: string, description: string) => void }): React.JSX.Element {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const dismissOnBackdrop = useModalDismiss(onClose);
   return (
-    <div className="modal-backdrop" role="presentation">
+    <div className="modal-backdrop" role="presentation" onMouseDown={dismissOnBackdrop}>
       <form
         className="modal-card"
+        role="dialog"
+        aria-modal="true"
+        aria-label="New project"
         onSubmit={(event) => {
           event.preventDefault();
           onSave(name, description);
         }}
       >
-        <div className="modal-heading"><div><p className="eyebrow">Lightweight grouping</p><h2>New project</h2></div><button className="icon-button" type="button" onClick={onClose} aria-label="Close new project">×</button></div>
+        <div className="modal-heading"><div><p className="eyebrow">Lightweight grouping</p><h2>New project</h2></div><button className="icon-button" type="button" onClick={onClose} aria-label="Close new project"><IconX /></button></div>
         <label>Project name<input autoFocus value={name} onChange={(event) => setName(event.target.value)} placeholder="e.g. Website launch" /></label>
         <label>Short description <span className="optional">optional</span><textarea value={description} onChange={(event) => setDescription(event.target.value)} placeholder="What outcome does this project support?" rows={3} /></label>
         <div className="modal-actions"><button className="secondary-button" type="button" onClick={onClose}>Cancel</button><button className="primary-button" type="submit">Create project</button></div>
       </form>
+    </div>
+  );
+}
+
+interface ConfirmDialogProps {
+  title: string;
+  message: string;
+  confirmLabel: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
+function ConfirmDialog({ title, message, confirmLabel, onConfirm, onCancel }: ConfirmDialogProps): React.JSX.Element {
+  const dismissOnBackdrop = useModalDismiss(onCancel);
+  return (
+    <div className="modal-backdrop" role="presentation" onMouseDown={dismissOnBackdrop}>
+      <div className="modal-card confirm-card" role="alertdialog" aria-modal="true" aria-label={title}>
+        <div className="modal-heading"><div><p className="eyebrow">Careful</p><h2>{title}</h2></div></div>
+        <p className="confirm-message">{message}</p>
+        <div className="modal-actions">
+          <button className="secondary-button" type="button" onClick={onCancel} autoFocus>Cancel</button>
+          <button className="danger-button danger-button-solid" type="button" onClick={onConfirm}>{confirmLabel}</button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -838,6 +948,8 @@ interface SettingsDialogProps {
 
 function SettingsDialog({ preferences, onClose, onChange }: SettingsDialogProps): React.JSX.Element {
   const [imageError, setImageError] = useState<string | null>(null);
+  const dismissOnBackdrop = useModalDismiss(onClose);
+  const cardRef = useCallback((node: HTMLElement | null) => node?.focus(), []);
   const handleImage = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -866,9 +978,9 @@ function SettingsDialog({ preferences, onClose, onChange }: SettingsDialogProps)
     { id: "skadi", name: "浊心斯卡蒂", description: "Abyssal hymn" }
   ];
   return (
-    <div className="modal-backdrop" role="presentation">
-      <section className="settings-card" role="dialog" aria-modal="true" aria-label="Appearance settings">
-        <div className="modal-heading"><div><p className="eyebrow">Make it yours</p><h2>Appearance & widget</h2></div><button className="icon-button" type="button" onClick={onClose} aria-label="Close settings">×</button></div>
+    <div className="modal-backdrop" role="presentation" onMouseDown={dismissOnBackdrop}>
+      <section className="settings-card" role="dialog" aria-modal="true" aria-label="Appearance settings" ref={cardRef} tabIndex={-1}>
+        <div className="modal-heading"><div><p className="eyebrow">Make it yours</p><h2>Appearance & widget</h2></div><button className="icon-button" type="button" onClick={onClose} aria-label="Close settings"><IconX /></button></div>
         <div className="settings-grid">
           <section className="settings-section">
             <h3>Theme</h3>
@@ -906,6 +1018,7 @@ function SettingsDialog({ preferences, onClose, onChange }: SettingsDialogProps)
           </section>
           <section className="settings-section widget-settings">
             <h3>Transparency & widget</h3>
+            <h4 className="settings-subheading">Transparency</h4>
             <label className="range-label">
               <span>Main panel opacity</span>
               <output>{preferences.mainOpacity}%</output>
@@ -932,6 +1045,7 @@ function SettingsDialog({ preferences, onClose, onChange }: SettingsDialogProps)
               />
             </label>
             <p className="range-hint">At 0%, the widget background stays sharp while controls remain available.</p>
+            <h4 className="settings-subheading">Widget & tasks</h4>
             <fieldset className="text-size-control"><legend>Text size</legend>{(["small", "medium", "large"] as const).map((size) => <button key={size} type="button" className={preferences.textSize === size ? "is-active" : ""} onClick={() => onChange({ textSize: size })}>{size === "small" ? "A" : size === "medium" ? "Aa" : "AA"}</button>)}</fieldset>
             <Toggle label="Always on top" checked={preferences.alwaysOnTop} onChange={(alwaysOnTop) => onChange({ alwaysOnTop })} />
             <Toggle label="Mouse through" checked={preferences.mouseThrough} onChange={(mouseThrough) => onChange({ mouseThrough })} />
@@ -1011,8 +1125,8 @@ function Widget(): React.JSX.Element {
   return (
     <main className={`widget-shell theme-${workspace.preferences.theme} text-${workspace.preferences.textSize}${workspace.preferences.widgetOpacity === 0 ? " is-widget-background-clear" : ""}`} style={getAppStyle(workspace.preferences)}>
       <section className="widget-card">
-        <header className="widget-header drag-region"><div><p>YOUR DESK</p><h1>Today</h1></div><div className="widget-actions no-drag"><button type="button" onClick={() => void window.quickTodoDesktop?.showMainWindow()} title="Open QuickTodo" aria-label="Open QuickTodo">↗</button><button type="button" onClick={() => void window.quickTodoDesktop?.toggleWidget()} title="Hide widget" aria-label="Hide widget">×</button></div></header>
-        <div className="widget-task-list">
+        <header className="widget-header drag-region"><div><p>YOUR DESK</p><h1>Today</h1></div><div className="widget-actions no-drag"><button type="button" onClick={() => void window.quickTodoDesktop?.showMainWindow()} title="Open QuickTodo" aria-label="Open QuickTodo"><IconExternal /></button><button type="button" onClick={() => void window.quickTodoDesktop?.toggleWidget()} title="Hide widget" aria-label="Hide widget"><IconX /></button></div></header>
+        <div className="widget-task-list no-drag">
           {taskGroups.map((group) => (
             <section className="widget-project-group" key={group.id} aria-label={`${group.project?.name ?? "Inbox"} tasks`}>
               <div className="widget-project-heading">
@@ -1021,13 +1135,13 @@ function Widget(): React.JSX.Element {
                 <small>{group.tasks.length}</small>
               </div>
               <div className="widget-project-tasks">
-                {group.tasks.map((task) => <label className="widget-task no-drag" key={task.id}><input type="checkbox" checked={task.status === "completed"} onChange={() => updateTask(task.id, { status: "completed", completedAt: new Date().toISOString() })} aria-label={`Complete ${task.title}`} /><span className="widget-check" aria-hidden="true">✓</span><span className="widget-task-title">{task.title}</span>{task.dueDate && <small className={isTaskOverdue(task) ? "is-overdue" : ""}>{formatDueDate(task.dueDate)}</small>}</label>)}
+                {group.tasks.map((task) => <label className="widget-task no-drag" key={task.id}><input type="checkbox" checked={task.status === "completed"} onChange={() => updateTask(task.id, { status: "completed", completedAt: new Date().toISOString() })} aria-label={`Complete ${task.title}`} /><span className="widget-check" aria-hidden="true">✓</span><span className="widget-task-title" title={task.title}>{task.title}</span>{task.dueDate && <small className={isTaskOverdue(task) ? "is-overdue" : ""}>{formatDueDate(task.dueDate)}</small>}</label>)}
               </div>
             </section>
           ))}
-          {todayTasks.length === 0 && <div className="widget-empty"><span>✦</span><p>Nothing urgent here yet.</p><small>Pin a task or give it a date.</small></div>}
+          {todayTasks.length === 0 && <div className="widget-empty"><span><IconSparkle /></span><p>Nothing urgent here yet.</p><small>Pin a task or give it a date.</small></div>}
         </div>
-        <form className="widget-quick-add no-drag" onSubmit={addTask}><span>+</span><input value={value} onChange={(event) => setValue(event.target.value)} placeholder="Quick add a task" aria-label="Quick add a task" /><button type="submit" aria-label="Add task">↵</button></form>
+        <form className="widget-quick-add no-drag" onSubmit={addTask}><span><IconPlus size={16} /></span><input value={value} onChange={(event) => setValue(event.target.value)} placeholder="Quick add a task" aria-label="Quick add a task" /><button type="submit" aria-label="Add task"><IconCornerDownLeft /></button></form>
       </section>
     </main>
   );

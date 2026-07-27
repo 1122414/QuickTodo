@@ -1,6 +1,6 @@
 {
   "name": "quicktodo",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "description": "A cross-platform sticky-note style desktop todo app.",
   "main": "dist-electron/main.js",
