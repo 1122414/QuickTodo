@@ -103,9 +103,9 @@ describe("QuickTodo main experience", () => {
 
     render(<App />);
 
-    fireEvent.change(screen.getByLabelText("Add task to project"), {
-      target: { value: "project_smartrun" }
-    });
+    fireEvent.click(screen.getByRole("button", { name: "Choose project, currently Inbox" }));
+    expect(screen.getByRole("listbox", { name: "Add task to project" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("option", { name: "SmartRun" }));
     fireEvent.change(screen.getByLabelText("Quick add a task"), {
       target: { value: "Review training plan" }
     });

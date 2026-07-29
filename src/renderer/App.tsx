@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import {
   IconCheck,
+  IconChevronDown,
   IconClock,
   IconCornerDownLeft,
   IconExternal,
@@ -1082,6 +1083,144 @@ function groupWidgetTasks(tasks: Task[], projects: Project[]): WidgetTaskGroup[]
   return [...groups.values()];
 }
 
+interface WidgetProjectPickerProps {
+  projects: Project[];
+  selectedProjectId: string;
+  onSelect: (projectId: string) => void;
+}
+
+function WidgetProjectPicker({
+  projects,
+  selectedProjectId,
+  onSelect
+}: WidgetProjectPickerProps): React.JSX.Element {
+  const [isOpen, setIsOpen] = useState(false);
+  const pickerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const selectedOptionRef = useRef<HTMLButtonElement>(null);
+  const selectedProject = projects.find((project) => project.id === selectedProjectId) ?? null;
+  const currentProjectId = selectedProject?.id ?? "";
+  const currentProjectName = selectedProject?.name ?? "Inbox";
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (!pickerRef.current?.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const frame = window.requestAnimationFrame(() => {
+      selectedOptionRef.current?.focus();
+      selectedOptionRef.current?.scrollIntoView({ block: "nearest" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [isOpen]);
+
+  const selectProject = (projectId: string) => {
+    onSelect(projectId);
+    setIsOpen(false);
+    window.requestAnimationFrame(() => triggerRef.current?.focus());
+  };
+
+  const handleMenuKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const options = Array.from(
+      event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="option"]')
+    );
+    const currentIndex = options.indexOf(document.activeElement as HTMLButtonElement);
+    let nextIndex = currentIndex;
+    if (event.key === "ArrowDown") nextIndex = Math.min(currentIndex + 1, options.length - 1);
+    else if (event.key === "ArrowUp") nextIndex = Math.max(currentIndex - 1, 0);
+    else if (event.key === "Home") nextIndex = 0;
+    else if (event.key === "End") nextIndex = options.length - 1;
+    else if (event.key === "Escape") {
+      event.preventDefault();
+      setIsOpen(false);
+      triggerRef.current?.focus();
+      return;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    options[nextIndex]?.focus();
+  };
+
+  return (
+    <div className="widget-project-picker" ref={pickerRef}>
+      <button
+        ref={triggerRef}
+        className="widget-project-trigger"
+        type="button"
+        title={`Add task to ${currentProjectName}`}
+        aria-label={`Choose project, currently ${currentProjectName}`}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-controls="widget-project-menu"
+        onClick={() => setIsOpen((current) => !current)}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            setIsOpen(true);
+          }
+        }}
+      >
+        <i
+          aria-hidden="true"
+          style={{ backgroundColor: selectedProject?.color ?? "var(--muted)" }}
+        />
+        <span>{currentProjectName}</span>
+        <IconChevronDown />
+      </button>
+      {isOpen && (
+        <div
+          className="widget-project-menu"
+          id="widget-project-menu"
+          role="listbox"
+          aria-label="Add task to project"
+          onKeyDown={handleMenuKeyDown}
+        >
+          <button
+            ref={currentProjectId === "" ? selectedOptionRef : undefined}
+            className="widget-project-option"
+            type="button"
+            role="option"
+            aria-selected={currentProjectId === ""}
+            onClick={() => selectProject("")}
+          >
+            <span className="widget-project-option-check" aria-hidden="true">
+              {currentProjectId === "" && <IconCheck />}
+            </span>
+            <i aria-hidden="true" style={{ backgroundColor: "var(--muted)" }} />
+            <span>Inbox</span>
+          </button>
+          {projects.map((project) => (
+            <button
+              ref={currentProjectId === project.id ? selectedOptionRef : undefined}
+              className="widget-project-option"
+              key={project.id}
+              type="button"
+              role="option"
+              aria-selected={currentProjectId === project.id}
+              onClick={() => selectProject(project.id)}
+            >
+              <span className="widget-project-option-check" aria-hidden="true">
+                {currentProjectId === project.id && <IconCheck />}
+              </span>
+              <i aria-hidden="true" style={{ backgroundColor: project.color }} />
+              <span>{project.name}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Widget(): React.JSX.Element {
   const { workspace, updateWorkspace } = useWorkspace();
   const [value, setValue] = useState("");
@@ -1149,25 +1288,11 @@ function Widget(): React.JSX.Element {
           {todayTasks.length === 0 && <div className="widget-empty"><span><IconSparkle /></span><p>Nothing urgent here yet.</p><small>Pin a task or give it a date.</small></div>}
         </div>
         <form className="widget-quick-add no-drag" onSubmit={addTask}>
-          <label
-            className="widget-project-select"
-            title={`Add task to ${selectedProject?.name ?? "Inbox"}`}
-          >
-            <i
-              aria-hidden="true"
-              style={{ backgroundColor: selectedProject?.color ?? "var(--muted)" }}
-            />
-            <select
-              aria-label="Add task to project"
-              value={selectedProjectId}
-              onChange={(event) => setSelectedProjectId(event.target.value)}
-            >
-              <option value="">Inbox</option>
-              {activeProjects.map((project) => (
-                <option key={project.id} value={project.id}>{project.name}</option>
-              ))}
-            </select>
-          </label>
+          <WidgetProjectPicker
+            projects={activeProjects}
+            selectedProjectId={selectedProjectId}
+            onSelect={setSelectedProjectId}
+          />
           <input value={value} onChange={(event) => setValue(event.target.value)} placeholder="Quick add a task" aria-label="Quick add a task" />
           <button type="submit" aria-label="Add task"><IconCornerDownLeft /></button>
         </form>

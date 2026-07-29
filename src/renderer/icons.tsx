@@ -120,6 +120,14 @@ export function IconCornerDownLeft(props: IconProps): React.JSX.Element {
   );
 }
 
+export function IconChevronDown(props: IconProps): React.JSX.Element {
+  return (
+    <svg {...base({ size: 12, ...props })}>
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
 export function IconSparkle(props: IconProps): React.JSX.Element {
   return (
     <svg {...base({ size: 22, ...props })}>
