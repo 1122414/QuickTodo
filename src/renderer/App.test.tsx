@@ -88,6 +88,36 @@ describe("QuickTodo main experience", () => {
     expect(screen.getByLabelText("Inbox tasks")).toHaveTextContent("Ship inbox task");
   });
 
+  it("adds a widget task to the selected project", () => {
+    const workspace = createEmptyWorkspace();
+    workspace.projects.push({
+      id: "project_smartrun",
+      name: "SmartRun",
+      description: "",
+      color: "#3977eb",
+      archived: false,
+      createdAt: "2026-07-23T00:00:00.000Z"
+    });
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(workspace));
+    window.history.replaceState({}, "", "/?widget=1");
+
+    render(<App />);
+
+    fireEvent.change(screen.getByLabelText("Add task to project"), {
+      target: { value: "project_smartrun" }
+    });
+    fireEvent.change(screen.getByLabelText("Quick add a task"), {
+      target: { value: "Review training plan" }
+    });
+    fireEvent.submit(screen.getByLabelText("Quick add a task").closest("form")!);
+
+    expect(loadWorkspace().tasks[0]).toMatchObject({
+      title: "Review training plan",
+      projectId: "project_smartrun"
+    });
+    expect(screen.getByLabelText("SmartRun tasks")).toHaveTextContent("Review training plan");
+  });
+
   it("applies the Skadi theme from appearance settings", () => {
     render(<App />);
 

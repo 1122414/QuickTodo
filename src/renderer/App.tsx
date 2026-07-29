@@ -1085,6 +1085,13 @@ function groupWidgetTasks(tasks: Task[], projects: Project[]): WidgetTaskGroup[]
 function Widget(): React.JSX.Element {
   const { workspace, updateWorkspace } = useWorkspace();
   const [value, setValue] = useState("");
+  const [selectedProjectId, setSelectedProjectId] = useState("");
+  const activeProjects = useMemo(
+    () => workspace.projects.filter((project) => !project.archived),
+    [workspace.projects]
+  );
+  const selectedProject =
+    activeProjects.find((project) => project.id === selectedProjectId) ?? null;
   const todayTasks = useMemo(
     () => sortTasks(workspace.tasks.filter((task) => task.status === "open" && (task.isPinned || isTaskDueToday(task) || isTaskOverdue(task)))).slice(0, 6),
     [workspace.tasks]
@@ -1117,7 +1124,7 @@ function Widget(): React.JSX.Element {
       return {
         ...current,
         tags,
-        tasks: [{ id: createId("task"), title: parsed.title, note: "", projectId: null, tagIds, dueDate: parsed.dueDate ?? localDateKey(), reminderAt: null, status: "open", isPinned: false, order: current.tasks.length, createdAt: now, updatedAt: now, completedAt: null }, ...current.tasks]
+        tasks: [{ id: createId("task"), title: parsed.title, note: "", projectId: selectedProject?.id ?? null, tagIds, dueDate: parsed.dueDate ?? localDateKey(), reminderAt: null, status: "open", isPinned: false, order: current.tasks.length, createdAt: now, updatedAt: now, completedAt: null }, ...current.tasks]
       };
     });
     setValue("");
@@ -1141,7 +1148,29 @@ function Widget(): React.JSX.Element {
           ))}
           {todayTasks.length === 0 && <div className="widget-empty"><span><IconSparkle /></span><p>Nothing urgent here yet.</p><small>Pin a task or give it a date.</small></div>}
         </div>
-        <form className="widget-quick-add no-drag" onSubmit={addTask}><span><IconPlus size={16} /></span><input value={value} onChange={(event) => setValue(event.target.value)} placeholder="Quick add a task" aria-label="Quick add a task" /><button type="submit" aria-label="Add task"><IconCornerDownLeft /></button></form>
+        <form className="widget-quick-add no-drag" onSubmit={addTask}>
+          <label
+            className="widget-project-select"
+            title={`Add task to ${selectedProject?.name ?? "Inbox"}`}
+          >
+            <i
+              aria-hidden="true"
+              style={{ backgroundColor: selectedProject?.color ?? "var(--muted)" }}
+            />
+            <select
+              aria-label="Add task to project"
+              value={selectedProjectId}
+              onChange={(event) => setSelectedProjectId(event.target.value)}
+            >
+              <option value="">Inbox</option>
+              {activeProjects.map((project) => (
+                <option key={project.id} value={project.id}>{project.name}</option>
+              ))}
+            </select>
+          </label>
+          <input value={value} onChange={(event) => setValue(event.target.value)} placeholder="Quick add a task" aria-label="Quick add a task" />
+          <button type="submit" aria-label="Add task"><IconCornerDownLeft /></button>
+        </form>
       </section>
     </main>
   );
